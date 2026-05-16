@@ -98,7 +98,8 @@ int NumberParagraphs(char *filename) {
     char buffer[2048];     
     FILE *f = fopen(filename, "r");
     if (f == NULL)
-     { printf("Error: cannot open file!\n"); return 0; }
+       { printf("Error: cannot open file!\n"); return 0; }
+
     while (fgets(buffer, sizeof(buffer), f) != NULL)
         if (!isEmptyLine(buffer)) cpt++;
     fclose(f);
@@ -108,7 +109,7 @@ void loadfiles(char ***files, int *numFiles) {
     printf("Enter the number of files: ");
     scanf("%d", numFiles);
     *files = malloc(*numFiles * sizeof(char *));
-    printf ("Please make sure that the files are text files:\n");
+    printf ("Please make sure that the files are text files\n\n");
     ReadFiles(*files, *numFiles);
 }
 void ReadFiles(char **files, int numFiles) {
