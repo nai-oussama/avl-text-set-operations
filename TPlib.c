@@ -4,8 +4,10 @@
 // Abstract Machine
 Pointer_TNode AllocateNode(Typeelem_Tree data) {
     Pointer_TNode p = malloc(sizeof(LiNode));
+    if (p == NULL) return NULL;
     p->word = malloc(strlen(data) + 1);
-    if (p != NULL) { strcpy(p->word, data); p->left = NULL; p->right = NULL; }
+    if (p->word == NULL) { free(p); return NULL; }
+    strcpy(p->word, data); p->left = NULL; p->right = NULL;
     return p;
 }
 char *NodeValue(Pointer_TNode p)
@@ -126,21 +128,28 @@ void displayFiles(char **files, int numFiles) {
 }
 
 // insert
+// strip the spaces left around a sentence after splitting on '.'
+static char *trim(char *s) {
+    while (isspace((unsigned char)*s)) s++;
+    char *end = s + strlen(s);
+    while (end > s && isspace((unsigned char)end[-1])) end--;
+    *end = '\0';
+    return s;
+}
 Pointer_TNode insertsentence(char *file) {
-    char sentence[1000];
     Pointer_TNode p = NULL;
     char line[2000];
     char *s;
     FILE *f = fopen(file, "r");
-    if (f == NULL) printf("Invalid to open the file");
-    
-   
+    if (f == NULL) { printf("Cannot open file!\n"); return NULL; }
+
     while (fgets(line, sizeof(line), f) != NULL) {
-        line[strlen(line) - 1] = '\0';
+        line[strcspn(line, "\n")] = '\0';
         s = strtok(line, ".");
         while (s != NULL) {
-            strcpy(sentence, s);
-            p = insertavl(p, sentence);
+            s = trim(s);
+            if (strlen(s) > 0)
+                p = insertavl(p, s);
             s = strtok(NULL, ".");
         }
     }
@@ -148,7 +157,6 @@ Pointer_TNode insertsentence(char *file) {
     return p;
 }
 Pointer_TNode insertsentenceByPos(char *file, int pos) {
-    char sentence[1000];
     Pointer_TNode p = NULL;
     char line[2048];
     int cpt = 1;
@@ -166,7 +174,8 @@ Pointer_TNode insertsentenceByPos(char *file, int pos) {
         line[strcspn(line, "\n")] = '\0';   
         s = strtok(line, ".");
         while (s != NULL) {
-            if (strlen(s) > 0)              
+            s = trim(s);
+            if (strlen(s) > 0)
                 p = insertavl(p, s);
             s = strtok(NULL, ".");
         }
@@ -181,7 +190,7 @@ Pointer_TNode insertparag(char *file) {
     fullparag[0] = '\0';
     Pointer_TNode p = NULL;
     FILE *f = fopen(file, "r");
-    if (f == NULL) printf("Invalid to open the file !");
+    if (f == NULL) { printf("Cannot open file!\n"); return NULL; }
     while (fgets(parag, sizeof(parag), f) != NULL) {
         while (strcmp(parag, "\n") != 0 && (!isEmptyLine(parag))) {
             strcat(fullparag, parag);

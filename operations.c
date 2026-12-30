@@ -9,7 +9,7 @@ bool Search(Pointer_TNode root, Typeelem_Tree val) {
     { return Search(LC(root), val);}
     else {return Search(RC(root), val);}
 }
-//mn ismha bayn
+//copy every word of src into dest
 Pointer_TNode insertAll(Pointer_TNode src, Pointer_TNode dest) {
     if (src == NULL) return dest;
     dest = insertavl(dest, NodeValue(src));
@@ -37,9 +37,13 @@ Pointer_TNode Intersection(Pointer_TNode a, Pointer_TNode b) {
     Pointer_TNode leftsubtree  = Intersection(LC(a), b);
     Pointer_TNode rightsubtree = Intersection(RC(a), b);
     
-    result = Union(leftsubtree , result);
-    result = Union(rightsubtree , result);
-    
+    Pointer_TNode merged = Union(leftsubtree, result);
+    FreeTree(result);
+    result = Union(rightsubtree, merged);
+    FreeTree(merged);
+    FreeTree(leftsubtree);
+    FreeTree(rightsubtree);
+
     return result;
 }
 Pointer_TNode Difference(Pointer_TNode a, Pointer_TNode b) {
@@ -53,8 +57,12 @@ Pointer_TNode Difference(Pointer_TNode a, Pointer_TNode b) {
     Pointer_TNode leftResult  = Difference(LC(a), b);
     Pointer_TNode rightResult = Difference(RC(a), b);
     
-    result = Union(result, leftResult);
-    result = Union(result, rightResult);
-    
+    Pointer_TNode merged = Union(result, leftResult);
+    FreeTree(result);
+    result = Union(merged, rightResult);
+    FreeTree(merged);
+    FreeTree(leftResult);
+    FreeTree(rightResult);
+
     return result;
 }

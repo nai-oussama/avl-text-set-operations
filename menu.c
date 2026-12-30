@@ -45,7 +45,7 @@ int operation_menu(  ) {
 
 //Same File
 int ChooseFile(char **files, int numFiles) {
-    int fileIndex, pa, pb;
+    int fileIndex;
 
     //Choosing the file
     displayFiles (files, numFiles);
